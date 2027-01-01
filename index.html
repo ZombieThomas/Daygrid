@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daygrid · A year in colour</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f6ef;color:#193e34;font:15px system-ui,sans-serif}
+main{width:min(1080px,93%);margin:24px auto}
+header,nav,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+strong{font-size:23px;letter-spacing:-1px}
+strong:before{content:"";display:inline-block;width:10px;height:10px;background:#d95c49;box-shadow:12px 0 #f4ba61,0 12px #a5cb66,12px 12px #168556;border-radius:3px;margin:0 22px 10px 0}
+button{color:inherit;background:white;border:1px solid #d6ddd4;border-radius:12px;padding:10px 14px;font:600 14px system-ui;cursor:pointer}
+button:disabled{opacity:.48;cursor:default}
+button:enabled:hover,button:focus-visible{outline:2px solid #193e34;outline-offset:1px}
+#today{background:#193e34;color:white}
+section{margin:24px 0;background:#e5efdd;padding:24px clamp(14px,3vw,36px);border-radius:24px}
+h1{font:normal clamp(30px,4vw,48px) Georgia,serif;letter-spacing:-1px;margin:8px 0 20px}
+small{font-weight:650;letter-spacing:1.6px;text-transform:uppercase}
+#scale{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-bottom:8px}
+#scale button{border:none;font-size:17px;padding:14px 0}
+[aria-pressed=true]{outline:3px solid #193e34!important;outline-offset:2px!important}
+.line,footer{font-size:13px}
+#clear{padding:4px 10px;font-size:12px}
+#year{font:32px Georgia;min-width:76px;text-align:center}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 32px;margin:24px 0}
+article{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+h2{grid-column:1/-1;font-size:15px;margin:0 0 3px;text-align:left}
+article span{font-size:10px;color:#66746d}
+article button{aspect-ratio:1;padding:0;border:none;border-radius:23%;background:#e2e6de;font-size:12px;font-weight:500}
+article button:disabled{background:transparent;border:1px solid #ccd3ca;opacity:1;color:#78837c}
+[aria-current]{box-shadow:inset 0 0 0 2px #193e34}
+footer{padding-top:16px;border-top:1px solid #ccd3ca}
+@media(max-width:850px){#grid{grid-template-columns:repeat(3,1fr);gap:20px}}
+@media(max-width:640px){#grid{grid-template-columns:repeat(2,1fr);gap:18px 12px}article{gap:2px}article button{font-size:10px}#scale{grid-template-columns:repeat(5,1fr);gap:8px}#stats{width:100%}}
+@media(max-width:380px){#grid{grid-template-columns:1fr}}
+</style>
+<main>
+<header><strong>Daygrid</strong><button id="today">Today ↗</button></header>
+<section>
+<small id="date"></small>
+<h1>How was your day?</h1>
+<div id="scale" role="group" aria-label="Rate the selected day out of ten"></div>
+<div class="line"><span>1 · Very bad</span><button id="clear">Clear rating</button><span>10 · Very good</span></div>
+</section>
+<nav><div class="line"><button id="prev" aria-label="Previous year">‹</button><b id="year"></b><button id="next" aria-label="Next year">›</button></div><div id="stats" role="status"></div></nav>
+<p id="error" role="alert" hidden></p>
+<div id="grid"></div>
+<footer>Saved in this browser only. Clearing site data removes ratings.<button id="export">Export year ↓</button></footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const colours = ['#ba2937','#e05245','#f48657','#f8ae60','#f9d078',
+                 '#e4df79','#b8d76c','#81cd76','#45b475','#08784e'];
+const pad = n => String(n).padStart(2,'0');
+const key = d => [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
+let selected = new Date();
+let rows = [];
+
+function warn() {
+  $('error').hidden = false;
+  $('error').textContent = 'Browser storage unavailable. Check your privacy settings or try another browser.';
+}
+
+function paint(button, score) {
+  button.style.background = colours[score-1];
+  button.style.color = score === 1 || score === 10 ? 'white' : '#17251d';
+}
+
+function rate(score) {
+  if (key(selected) > key(new Date())) return;
+  const name = 'daygrid:' + key(selected);
+  try {
+    if (score) localStorage.setItem(name, score);
+    else localStorage.removeItem(name);
+    $('error').hidden = true;
+    render();
+  } catch { warn(); }
+}
+
+colours.forEach((colour,i) => {
+  const button = document.createElement('button');
+  button.textContent = i+1;
+  paint(button,i+1);
+  button.onclick = () => rate(i+1);
+  $('scale').append(button);
+});
+
+function render() {
+  const year = selected.getFullYear();
+  const today = key(new Date());
+  const date = key(selected);
+  $('year').textContent = year;
+  $('date').textContent = selected.toLocaleDateString('en-GB',{dateStyle:'full'});
+  $('next').disabled = year >= new Date().getFullYear();
+  $('prev').disabled = year <= 1000;
+  $('grid').replaceChildren();
+  rows = [];
+  let total = 0, count = 0, current = 0;
+  for (let month=0; month<12; month++) {
+    const panel = document.createElement('article');
+    const first = new Date(year,month,1);
+    const heading = document.createElement('h2');
+    heading.textContent = first.toLocaleDateString('en-GB',{month:'long'});
+    panel.append(heading);
+    for (const letter of 'MTWTFSS') {
+      const label = document.createElement('span');
+      label.textContent = letter;
+      panel.append(label);
+    }
+    const days = new Date(year,month+1,0).getDate();
+    count += days;
+    for (let day=1; day<=days; day++) {
+      const d = new Date(year,month,day);
+      const id = key(d);
+      let score = 0;
+      try { score = Number(localStorage.getItem('daygrid:'+id)); }
+      catch { warn(); }
+      const cell = document.createElement('button');
+      if (day === 1) cell.style.gridColumnStart = (first.getDay()+6)%7+1;
+      cell.textContent = day;
+      cell.disabled = id > today;
+      if (Number.isInteger(score) && score>=1 && score<=10) {
+        rows.push([id,score]);
+        total += score;
+        paint(cell,score);
+        if (id === date) current = score;
+      } else score = 0;
+      cell.title = id + ' · ' + (score ? score+'/10' : 'Unrated');
+      cell.setAttribute('aria-label',cell.title);
+      if (id === today) cell.setAttribute('aria-current','date');
+      if (id === date) cell.setAttribute('aria-pressed','true');
+      cell.onclick = () => {
+        selected = d;
+        render();
+        $('date').scrollIntoView({block:'nearest'});
+        $('scale').children[score ? score-1 : 0].focus({preventScroll:true});
+      };
+      panel.append(cell);
+    }
+    $('grid').append(panel);
+  }
+  Array.from($('scale').children).forEach((b,i) => b.setAttribute('aria-pressed',i+1===current));
+  $('clear').disabled = !current;
+  $('export').disabled = !rows.length;
+  $('stats').textContent = rows.length+' of '+count+' days rated · Average '+(rows.length ? (total/rows.length).toFixed(1)+'/10' : '—');
+}
+$('today').onclick = () => { selected = new Date(); render(); };
+$('prev').onclick = () => { selected = new Date(selected.getFullYear()-1,0,1); render(); };
+$('next').onclick = () => { selected = new Date(selected.getFullYear()+1,0,1); render(); };
+$('clear').onclick = () => rate(0);
+$('export').onclick = () => {
+  const link = document.createElement('a');
+  link.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(['date,rating',...rows].join('\r\n'));
+  link.download = 'Daygrid-'+selected.getFullYear()+'.csv';
+  link.click();
+};
+window.addEventListener('storage',render);
+window.addEventListener('focus',render);
+render();
+</script>
+</html>
