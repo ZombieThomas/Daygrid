@@ -21,7 +21,7 @@ small{font-weight:650;letter-spacing:1.6px;text-transform:uppercase}
 #scale button{border:none;font-size:17px;padding:14px 0}
 [aria-pressed=true]{outline:3px solid #193e34!important;outline-offset:2px!important}
 .line,footer{font-size:13px}
-#clear{padding:4px 10px;font-size:12px}
+#clear{padding:9px 10px;font-size:12px}
 #year{font:32px Georgia;min-width:76px;text-align:center}
 #grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 32px;margin:24px 0}
 article{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
@@ -34,19 +34,125 @@ footer{padding-top:16px;border-top:1px solid #ccd3ca}
 @media(max-width:850px){#grid{grid-template-columns:repeat(3,1fr);gap:20px}}
 @media(max-width:640px){#grid{grid-template-columns:repeat(2,1fr);gap:18px 12px}article{gap:2px}article button{font-size:10px}#scale{grid-template-columns:repeat(5,1fr);gap:8px}#stats{width:100%}}
 @media(max-width:380px){#grid{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+body{line-height:1.5}
+button,input,textarea,select{font-family:inherit}
+button{touch-action:manipulation}
+#scale{gap:9px}
+#scale button{font-size:20px;min-height:56px}
+#scale button:hover{transform:translateY(-2px)}
+#scale [aria-pressed=true]{box-shadow:0 0 0 2px #fff}
+#summary{font-size:14px;font-weight:600}
+#extras{margin-top:18px;border-top:1px solid #193e3422;padding-top:14px}
+summary{cursor:pointer;font-weight:600;padding:6px 0}
+textarea,select,input[type=search]{font:inherit;color:inherit;background:white;border:1px solid #bccbbf;padding:10px 12px;border-radius:12px;max-width:100%}
+textarea{display:block;resize:vertical;width:100%;margin:8px 0}
+#tags, .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#tags button{font-size:13px;border-radius:30px;padding:8px 12px}
+#extras button[aria-pressed=true],#reviewButton[aria-expanded=true]{background:#193e34;color:white;outline:none!important}
+#star{background:#fffae9}
+#star[aria-pressed=true]{background:#ffcf61!important;color:#193e34!important}
+#extras label{display:block;margin-top:12px}
+#reflection{background:#edf3e6;padding:18px;border-radius:16px;margin-top:18px}
+#reflection b{font:24px Georgia,serif}
+#reflection p{overflow-wrap:anywhere;white-space:pre-wrap}
+#reflection button{background:#193e34;color:white}
+#date{scroll-margin-top:18px}
+#reviewButton{border-color:#193e34;background:transparent}
+#review{border-radius:24px;padding:clamp(16px,3vw,34px);background:white;margin:20px 0}
+h3{font:normal clamp(27px,4vw,44px) Georgia,serif;margin:4px 0 12px;letter-spacing:-.7px}
+h4{font-size:17px;margin:22px 0 8px}
+#review p{margin:8px 0}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.metrics div{background:#f5f5ee;padding:16px;border-radius:16px;font-size:13px}
+.metrics b{display:block;font:32px Georgia,serif}
+#months,#distribution{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;font-size:12px;text-align:center}
+#distribution{grid-template-columns:repeat(10,1fr)}
+.track{display:flex;align-items:end;height:90px;background:#f6f7f2;border-radius:6px;overflow:hidden}
+.track i{display:block;width:100%;border-radius:6px 6px 0 0}
+.chartLabel{display:block;margin-top:4px}
+#memories{display:grid;gap:10px;margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+#memories button{text-align:left;overflow-wrap:anywhere;white-space:pre-wrap;padding:16px;background:#fcfbf6;font-weight:400;line-height:1.5}
+#memories b{display:block;margin-bottom:6px}
+#memories button:only-child{grid-column:1/-1}
+#grid button{position:relative}
+#grid button.marked:after{content:"";position:absolute;bottom:6%;left:44%;width:14%;aspect-ratio:1;border-radius:50%;background:currentColor}
+#grid h2{display:flex;justify-content:space-between;align-items:center}
+#grid h2 span{font-size:12px;font-weight:400}
+#status,#error{font-weight:600}
+#error{background:#fff0eb;padding:12px;color:#8e2719}
+footer{justify-content:flex-start;padding-bottom:24px}
+footer p{flex-basis:100%;margin:0}
+#data{margin-top:14px}
+@media(max-width:640px){
+ .metrics div{padding:10px;font-size:12px}.metrics b{font-size:24px}
+ #months{grid-template-columns:repeat(6,1fr);row-gap:12px}
+ #distribution{gap:3px}
+ #grid{grid-template-columns:1fr;gap:26px}
+ article{gap:5px} article button{font-size:14px}
+ #reviewButton{padding:10px}#year{font-size:26px;min-width:60px}
+ #scale button{min-height:48px;padding:8px}
+ main{margin-top:14px}section{margin:16px 0}
+}
+@media print{
+ body,main{background:white;margin:0;width:100%;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ header button,section,nav button,footer,#reflection,#data,#review .actions,#error,#status,#more{display:none!important}
+ #review{padding:0} #grid{grid-template-columns:repeat(4,1fr);break-before:page}
+ article,#memories button,.metrics,#months,#distribution{break-inside:avoid}
+ #months{grid-template-columns:repeat(12,1fr)}
+}
 </style>
 <main>
 <header><strong>Daygrid</strong><button id="today">Today ↗</button></header>
+<p id="error" role="alert" hidden></p>
 <section>
 <small id="date"></small>
 <h1>How was your day?</h1>
 <div id="scale" role="group" aria-label="Rate the selected day out of ten"></div>
-<div class="line"><span>1 · Very bad</span><button id="clear">Clear rating</button><span>10 · Very good</span></div>
+<div class="line"><span>1 · Very bad</span><span id="summary" role="status"></span><span>10 · Very good</span></div>
+<div id="extras" hidden>
+<div class="line"><div class="actions"><button id="star">☆ Keep for December</button><button id="write" aria-expanded="false" aria-controls="journal">Add a memory</button></div><button id="clear">Clear day</button></div>
+<div id="journal" hidden>
+<label for="note">What do you want to remember? <span>(optional)</span></label>
+<textarea id="note" rows="3" maxlength="800" placeholder="A moment, a person, a small win…"></textarea>
+<div id="tags" role="group" aria-label="What shaped the day"></div>
+<div class="line"><span id="saved" role="status"></span><span id="length"></span></div>
+</div>
+</div>
 </section>
-<nav><div class="line"><button id="prev" aria-label="Previous year">‹</button><b id="year"></b><button id="next" aria-label="Next year">›</button></div><div id="stats" role="status"></div></nav>
-<p id="error" role="alert" hidden></p>
+<nav><div class="line"><button id="prev" aria-label="Previous year">‹</button><b id="year"></b><button id="next" aria-label="Next year">›</button></div><div id="stats"></div><button id="reviewButton" aria-expanded="false" aria-controls="review">Year in review ↗</button></nav>
+<div id="review" hidden>
+<div class="line"><small id="period"></small><div class="actions"><button id="print">Print / PDF</button><button id="close">Close</button></div></div>
+<h3 id="title" tabindex="-1"></h3>
+<p id="intro"></p>
+<div id="report" hidden>
+<div class="metrics"><div><b id="average"></b>Average / 10</div><div><b id="high"></b>Days rated 8–10</div><div><b id="stars"></b>Starred days</div></div>
+<div id="reflection">
+<div class="line"><small>A walk through the year</small><span id="step"></span></div>
+<b id="moment"></b><p id="quote"></p><p id="prompt"></p>
+<div class="actions"><button id="back">← Previous</button><button id="forward">Next memory →</button></div>
+</div>
+<h4>Month by month</h4>
+<div id="months"></div>
+<p class="line">Average out of 10 · A dash means no ratings.</p>
+<h4>How often you chose each score</h4>
+<div id="distribution"></div>
+<p id="patterns"></p>
+<h4>Days to revisit</h4>
+<div class="actions">
+<select id="filter" aria-label="Filter memories"><option value="all">All rated days</option><option value="star">Starred days</option><option value="note">With notes</option><option value="high">8–10 · Highs</option><option value="low">1–4 · Hard days</option></select>
+<input type="search" id="search" aria-label="Search notes and tags" placeholder="Find a memory…">
+<button id="surprise">Random day</button></div>
+<p id="matches" role="status"></p><div id="memories"></div>
+<button id="more">Show more days</button>
+</div></div>
+<div class="line" id="data"><span>Choose a day to rate or edit it. A dot marks a memory.</span><button id="numbers" aria-pressed="false">Show scores</button></div>
 <div id="grid"></div>
-<footer>Saved in this browser only. Clearing site data removes ratings.<button id="export">Export year ↓</button></footer>
+<footer><p>Saved only in this browser. Back up before clearing data, moving the file or changing devices.</p>
+<button id="export">Ratings CSV ↓</button><button id="backup">Back up year ↓</button>
+<button id="restore">Restore backup</button><input id="file" type="file" accept=".json,application/json" hidden>
+<p>Backups include private notes in plain text. Restore adds missing days and keeps existing entries.</p>
+<p id="status" role="status"></p></footer>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -54,109 +160,406 @@ const colours = ['#ba2937','#e05245','#f48657','#f8ae60','#f9d078',
                  '#e4df79','#b8d76c','#81cd76','#45b475','#08784e'];
 const pad = n => String(n).padStart(2,'0');
 const key = d => [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
-let selected = new Date();
-let rows = [];
+const topics = ['Friends','Family','School','Work','Health','Rest','Hobbies','Travel','Other'];
+const monthNames = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const storageKey = id => 'daygrid:' + id;
+const today = () => key(new Date());
+const asDate = id => new Date(id+'T12:00:00');
+const label = id => asDate(id).toLocaleDateString('en-GB',{day:'numeric',month:'long'});
+const mean = days => days.reduce((sum,d)=>sum+d.score,0)/days.length;
+const hasMemory = d => d.star || d.note.trim() || d.tags.length;
+const pressed = (el,state) => el.setAttribute('aria-pressed',String(state));
+let selected = today(), entries = [], current, showScores = false, limit = 6;
+let lastDay = today();
+let dirty = false, position = 0;
 
-function warn() {
-  $('error').hidden = false;
-  $('error').textContent = 'Browser storage unavailable. Check your privacy settings or try another browser.';
+function element(tag,text) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  return node;
 }
 
-function paint(button, score) {
-  button.style.background = colours[score-1];
-  button.style.color = score === 1 || score === 10 ? 'white' : '#17251d';
+function warn(message) {
+  $('error').hidden = !message;
+  $('error').textContent = message || '';
 }
-
-function rate(score) {
-  if (key(selected) > key(new Date())) return;
-  const name = 'daygrid:' + key(selected);
+function validate(id,value) {
+  if (!/^[1-9]\d{3}-\d\d-\d\d$/.test(id) || key(asDate(id))!==id || id>today())
+    throw Error('Invalid date');
+  // The original version stored only the number.
+  if (typeof value==='number') value={score:value,note:'',star:false,tags:[]};
+  const {score,note,star,tags}=value;
+  if (!Number.isInteger(score) || score<1 || score>10 ||
+      typeof note!=='string' || note.length>800 || typeof star!=='boolean' ||
+      !Array.isArray(tags) || tags.some(t=>!topics.includes(t)) || new Set(tags).size!==tags.length)
+    throw Error('Invalid entry');
+  return {id,score,note,star,tags};
+}
+function read(id) {
+  const raw = localStorage.getItem(storageKey(id));
+  return raw===null ? null : validate(id,JSON.parse(raw));
+}
+function save(entry) {
   try {
-    if (score) localStorage.setItem(name, score);
-    else localStorage.removeItem(name);
-    $('error').hidden = true;
-    render();
-  } catch { warn(); }
+    const existing = read(selected);
+    if (JSON.stringify(existing)!==JSON.stringify(current)) {
+      warn('This day changed in another tab. Copy any unsaved note and reload before editing.');
+      return false;
+    }
+    if (entry) localStorage.setItem(storageKey(selected),JSON.stringify(entry));
+    else localStorage.removeItem(storageKey(selected));
+    current=entry;
+    dirty=false;
+    warn('');
+    return true;
+  } catch {
+    warn('Could not save this day. Check browser storage and copy any unsaved note before leaving.');
+    return false;
+  }
 }
-
-colours.forEach((colour,i) => {
-  const button = document.createElement('button');
-  button.textContent = i+1;
+function paint(el,score) {
+  el.style.background=colours[score-1];
+  el.style.color=score===1 || score===10 ? 'white' : '#17251d';
+}
+function rate(score) {
+  if (selected>today() || !Number.isInteger(score) || score<1 || score>10 || dirty) return;
+  const entry=current ? {...current,score} : validate(selected,score);
+  if (save(entry)) {
+    render();
+    $('summary').textContent='Saved · '+score+'/10';
+  }
+}
+colours.forEach((_,i)=>{
+  const button=element('button',i+1);
   paint(button,i+1);
-  button.onclick = () => rate(i+1);
+  button.onclick=()=>rate(i+1);
   $('scale').append(button);
 });
+for (const topic of topics) {
+  const button=element('button',topic);
+  button.onclick=()=>{
+    const tags=current.tags.includes(topic) ? current.tags.filter(t=>t!==topic) : [...current.tags,topic];
+    if (save({...current,tags,note:$('note').value})) render();
+  };
+  $('tags').append(button);
+}
+function editor() {
+  $('date').textContent=asDate(selected).toLocaleDateString('en-GB',{dateStyle:'full'});
+  $('summary').textContent=current ? current.score+'/10' : '';
+  Array.from($('scale').children).forEach((b,i)=>pressed(b,i+1===current?.score));
+  $('extras').hidden=!current;
+  if (!current) { $('note').value=''; return; }
+  $('star').textContent=current.star ? '★ Starred' : '☆ Keep for December';
+  pressed($('star'),current.star);
+  $('write').textContent=!$('journal').hidden ? 'Hide memory' :
+    current.note || current.tags.length ? 'View memory' : 'Add a memory';
+  $('write').setAttribute('aria-expanded',String(!$('journal').hidden));
+  if (!dirty && $('note').value!==current.note) $('note').value=current.note;
+  $('length').textContent=$('note').value.length+' / 800';
+  Array.from($('tags').children).forEach(b=>pressed(b,current.tags.includes(b.textContent)));
+}
+$('write').onclick=()=>{
+  $('journal').hidden=!$('journal').hidden;
+  editor();
+  if (!$('journal').hidden) $('note').focus();
+};
+$('note').oninput=()=>{
+  dirty=true;
+  const saved=save({...current,note:$('note').value});
+  $('saved').textContent=saved ? 'Saved on this device' : 'Unsaved · check storage';
+  $('length').textContent=$('note').value.length+' / 800';
+  if (!saved) return;
+  entries[entries.findIndex(d=>d.id===selected)]=current;
+  $('day-'+selected).classList.toggle('marked',Boolean(hasMemory(current)));
+  if (!$('review').hidden) review();
+};
+$('star').onclick=()=>{
+  if (!dirty && save({...current,star:!current.star})) render();
+};
+$('clear').onclick=()=>{
+  if (!dirty && confirm('Clear the rating and any memory for '+label(selected)+'?') && save(null)) {
+    $('journal').hidden=true;
+    render();
+  }
+};
 
 function render() {
-  const year = selected.getFullYear();
-  const today = key(new Date());
-  const date = key(selected);
-  $('year').textContent = year;
-  $('date').textContent = selected.toLocaleDateString('en-GB',{dateStyle:'full'});
-  $('next').disabled = year >= new Date().getFullYear();
-  $('prev').disabled = year <= 1000;
+  const year=Number(selected.slice(0,4));
+  const now=today();
+  $('year').textContent=year;
+  $('next').disabled=year>=Number(now.slice(0,4));
+  $('prev').disabled=year<=1000;
   $('grid').replaceChildren();
-  rows = [];
-  let total = 0, count = 0, current = 0;
-  for (let month=0; month<12; month++) {
-    const panel = document.createElement('article');
-    const first = new Date(year,month,1);
-    const heading = document.createElement('h2');
-    heading.textContent = first.toLocaleDateString('en-GB',{month:'long'});
+  entries=[];
+  current=null;
+  let count=0, failed=false;
+  for (let month=0;month<12;month++) {
+    const panel=element('article');
+    const first=new Date(year,month,1);
+    const heading=element('h2',first.toLocaleDateString('en-GB',{month:'long'}));
     panel.append(heading);
-    for (const letter of 'MTWTFSS') {
-      const label = document.createElement('span');
-      label.textContent = letter;
-      panel.append(label);
-    }
-    const days = new Date(year,month+1,0).getDate();
-    count += days;
-    for (let day=1; day<=days; day++) {
-      const d = new Date(year,month,day);
-      const id = key(d);
-      let score = 0;
-      try { score = Number(localStorage.getItem('daygrid:'+id)); }
-      catch { warn(); }
-      const cell = document.createElement('button');
-      if (day === 1) cell.style.gridColumnStart = (first.getDay()+6)%7+1;
-      cell.textContent = day;
-      cell.disabled = id > today;
-      if (Number.isInteger(score) && score>=1 && score<=10) {
-        rows.push([id,score]);
-        total += score;
-        paint(cell,score);
-        if (id === date) current = score;
-      } else score = 0;
-      cell.title = id + ' · ' + (score ? score+'/10' : 'Unrated');
+    for (const letter of 'MTWTFSS') panel.append(element('span',letter));
+    const days=new Date(year,month+1,0).getDate();
+    const start=entries.length;
+    count+=days;
+    for (let day=1;day<=days;day++) {
+      const id=[year,pad(month+1),pad(day)].join('-');
+      let entry=null;
+      if (id<=now) {
+        try {entry=read(id);} catch {failed=true;}
+      }
+      const cell=element('button',showScores && entry ? entry.score : day);
+      cell.id='day-'+id;
+      if (day===1) cell.style.gridColumnStart=(first.getDay()+6)%7+1;
+      cell.disabled=id>now;
+      if (entry) {
+        entries.push(entry);
+        paint(cell,entry.score);
+        if (hasMemory(entry)) cell.className='marked';
+      } else if (showScores) cell.textContent='·';
+      cell.title=id+' · '+(entry ? entry.score+'/10' : 'Unrated');
       cell.setAttribute('aria-label',cell.title);
-      if (id === today) cell.setAttribute('aria-current','date');
-      if (id === date) cell.setAttribute('aria-pressed','true');
-      cell.onclick = () => {
-        selected = d;
-        render();
-        $('date').scrollIntoView({block:'nearest'});
-        $('scale').children[score ? score-1 : 0].focus({preventScroll:true});
-      };
+      if (id===now) cell.setAttribute('aria-current','date');
+      if (id===selected) {pressed(cell,true);current=entry;}
+      cell.onclick=()=>select(id);
       panel.append(cell);
     }
+    if (entries.length>start) heading.append(element('span',mean(entries.slice(start)).toFixed(1)+'/10'));
     $('grid').append(panel);
   }
-  Array.from($('scale').children).forEach((b,i) => b.setAttribute('aria-pressed',i+1===current));
-  $('clear').disabled = !current;
-  $('export').disabled = !rows.length;
-  $('stats').textContent = rows.length+' of '+count+' days rated · Average '+(rows.length ? (total/rows.length).toFixed(1)+'/10' : '—');
+  if (failed) warn('Some days could not be read. Check browser storage. Incomplete backups are disabled.');
+  $('export').disabled=$('backup').disabled=failed || !entries.length;
+  $('stats').textContent=entries.length+' of '+count+' days rated · Average '+(entries.length ? mean(entries).toFixed(1)+'/10' : '—');
+  $('reviewButton').textContent=now===year+'-12-31' && current && selected===now ?
+    'Your year is ready ↗' : year+' in review ↗';
+  editor();
+  if (!$('review').hidden) review();
 }
-$('today').onclick = () => { selected = new Date(); render(); };
-$('prev').onclick = () => { selected = new Date(selected.getFullYear()-1,0,1); render(); };
-$('next').onclick = () => { selected = new Date(selected.getFullYear()+1,0,1); render(); };
-$('clear').onclick = () => rate(0);
-$('export').onclick = () => {
-  const link = document.createElement('a');
-  link.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(['date,rating',...rows].join('\r\n'));
-  link.download = 'Daygrid-'+selected.getFullYear()+'.csv';
-  link.click();
+function resetFilter() {
+  position=0;
+  $('filter').value='all';
+  $('search').value='';
+  limit=6;
+}
+function select(id,focus=true) {
+  if (dirty || id>today()) return;
+  if (selected.slice(0,4)!==id.slice(0,4)) resetFilter();
+  selected=id;
+  $('journal').hidden=true;
+  $('note').value='';
+  $('saved').textContent='';
+  render();
+  if (focus) {
+    $('date').scrollIntoView({block:'start'});
+    $('scale').children[current ? current.score-1 : 0].focus({preventScroll:true});
+  }
+}
+$('today').onclick=()=>select(today());
+$('prev').onclick=()=>select((Number(selected.slice(0,4))-1)+'-01-01',false);
+$('next').onclick=()=>select((Number(selected.slice(0,4))+1)+'-01-01',false);
+$('numbers').onclick=()=>{
+  showScores=!showScores;
+  pressed($('numbers'),showScores);
+  $('numbers').textContent=showScores ? 'Show dates' : 'Show scores';
+  render();
 };
-window.addEventListener('storage',render);
-window.addEventListener('focus',render);
+
+function bar(parent,name,value,height,colour,description) {
+  const box=element('div');
+  box.title=description;
+  box.setAttribute('aria-label',description);
+  const track=element('div');
+  track.className='track';
+  const fill=element('i');
+  fill.style.height=height+'%';
+  fill.style.background=colour;
+  track.append(fill);
+  const caption=element('span',name);
+  caption.className='chartLabel';
+  box.append(element('b',value),track,caption);
+  parent.append(box);
+}
+// One day per rated month. Prefer intentional keepsakes over a high number.
+function highlights() {
+  const priority=d=>Number(d.star)*4+Number(Boolean(d.note.trim()))*2+Number(d.tags.length>0);
+  const picks=new Map();
+  for (const d of entries) {
+    const month=d.id.slice(0,7);
+    const old=picks.get(month);
+    if (!old || priority(d)>priority(old) ||
+        (priority(d)===priority(old) && d.score>old.score)) picks.set(month,d);
+  }
+  return [...picks.values()];
+}
+function walk(index) {
+  const picks=highlights();
+  if (!picks.length) return;
+  position=Math.min(Math.max(0,index),picks.length-1);
+  const day=picks[position];
+  $('step').textContent=(position+1)+' / '+picks.length;
+  $('moment').textContent=label(day.id)+' · '+day.score+'/10';
+  $('quote').textContent=[day.note.trim(),day.tags.join(' · ')].filter(Boolean).join('\n');
+  $('prompt').textContent=day.star ? 'What made you want to keep this day?' :
+    day.score>=8 ? 'What would you love to do again next year?' :
+    day.score<=4 ? 'What helped you get through this day?' : 'What small detail comes back to you?';
+  $('back').disabled=position===0;
+  $('forward').disabled=position===picks.length-1;
+}
+$('back').onclick=()=>walk(position-1);
+$('forward').onclick=()=>walk(position+1);
+
+function review() {
+  const year=selected.slice(0,4);
+  const n=entries.length;
+  const complete=today()>=year+'-12-31';
+  $('period').textContent=complete ? 'Annual reflection' : 'Year so far';
+  $('title').textContent='Your '+year+' in colour';
+  $('intro').textContent=n ? 'Based on '+n+' rated '+(n===1?'day':'days')+'. Unrated days are left out.' :
+    'Rate a day to begin. Each score will appear here, even without a note.';
+  $('report').hidden=!n;
+  $('print').disabled=!n;
+  if (!n) return;
+  walk(position);
+  $('average').textContent=mean(entries).toFixed(1);
+  $('high').textContent=entries.filter(d=>d.score>=8).length;
+  $('stars').textContent=entries.filter(d=>d.star).length;
+  $('months').replaceChildren();
+  $('distribution').replaceChildren();
+  const counts=colours.map((_,i)=>entries.filter(d=>d.score===i+1).length);
+  monthNames.forEach((name,i)=>{
+    const days=entries.filter(d=>Number(d.id.slice(5,7))===i+1);
+    const avg=days.length ? mean(days) : 0;
+    const value=avg ? avg.toFixed(1) : '—';
+    bar($('months'),name,value,avg*10,colours[Math.round(avg)-1] || 'transparent',
+        name+' · '+days.length+' rated · '+value);
+  });
+  counts.forEach((count,i)=>bar($('distribution'),i+1,count,count/Math.max(...counts)*100,
+    colours[i],(i+1)+'/10 · '+count+' days'));
+  const common=topics.map(topic=>[topic,entries.filter(d=>d.tags.includes(topic)).length])
+    .filter(pair=>pair[1]).sort((a,b)=>b[1]-a[1]);
+  $('patterns').textContent=common.length ? 'Days by tag · '+common.map(([t,c])=>t+' ('+c+')').join(' · ') : '';
+  memories();
+}
+function filtered() {
+  const term=$('search').value.trim().toLowerCase();
+  return entries.filter(d=>{
+    const passes={all:true,star:d.star,note:d.note.trim(),high:d.score>=8,low:d.score<=4};
+    return passes[$('filter').value] && [d.note,...d.tags,label(d.id),d.id].join(' ').toLowerCase().includes(term);
+  }).sort((a,b)=>Number(b.star)-Number(a.star) || Number(!!hasMemory(b))-Number(!!hasMemory(a)) || b.id.localeCompare(a.id));
+}
+function memories(days=filtered(),max=limit) {
+  $('memories').replaceChildren();
+  $('matches').textContent=days.length ? 'Showing '+Math.min(max,days.length)+' of '+days.length+' · Select a day to revisit it.' : 'No matching days. Try another filter.';
+  $('more').hidden=days.length<=max;
+  $('surprise').disabled=!days.length;
+  for (const d of days.slice(0,max)) {
+    const card=element('button');
+    card.style.borderLeft='5px solid '+colours[d.score-1];
+    card.append(element('b',(d.star?'★ ':'')+label(d.id)+' · '+d.score+'/10'));
+    card.append(element('span',[d.note.trim(),d.tags.join(' · ')].filter(Boolean).join('\n')));
+    card.onclick=()=>{
+      select(d.id);
+      if (current && !dirty && (current.note || current.tags.length)) {
+        $('journal').hidden=false;
+        editor();
+      }
+    };
+    $('memories').append(card);
+  }
+}
+function toggleReview() {
+  const open=$('review').hidden;
+  $('review').hidden=!open;
+  $('reviewButton').setAttribute('aria-expanded',String(open));
+  if (open) {
+    resetFilter();
+    review();
+    $('title').focus({preventScroll:true});
+    $('review').scrollIntoView({block:'start'});
+  } else $('reviewButton').focus();
+}
+$('reviewButton').onclick=$('close').onclick=toggleReview;
+$('filter').onchange=$('search').oninput=()=>{limit=6;memories();};
+$('more').onclick=()=>{limit+=12;memories();};
+$('surprise').onclick=()=>{
+  const days=filtered();
+  if (days.length) memories([days[Math.floor(Math.random()*days.length)]]);
+};
+$('print').onclick=()=>{
+  if (!confirm('Print the annual summary and all matching days, including their private notes?')) return;
+  memories(filtered(),Infinity);
+  window.print();
+};
+window.addEventListener('afterprint',()=>memories());
+
+function download(extension,type,content) {
+  const link=element('a');
+  link.href=URL.createObjectURL(new Blob([content],{type}));
+  link.download='Daygrid-'+selected.slice(0,4)+'.'+extension;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+}
+$('export').onclick=()=>download('csv','text/csv',['date,rating',...entries.map(d=>[d.id,d.score])].join('\r\n'));
+$('backup').onclick=()=>download('json','application/json',JSON.stringify({format:'Daygrid-1',year:selected.slice(0,4),entries},null,2));
+
+function parseBackup(text) {
+  const data=JSON.parse(text);
+  if (data.format!=='Daygrid-1' || typeof data.year!=='string' || !/^[1-9]\d{3}$/.test(data.year) ||
+      !Array.isArray(data.entries) || !data.entries.length || data.entries.length>366) throw Error();
+  const ids=new Set();
+  return data.entries.map(d=>{
+    if (typeof d.id!=='string' || !d.id.startsWith(data.year+'-') || ids.has(d.id)) throw Error();
+    ids.add(d.id);
+    return validate(d.id,d);
+  });
+}
+$('restore').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const file=$('file').files[0];
+  $('file').value='';
+  if (!file || dirty) return;
+  let days;
+  try {
+    if (file.size>3000000) throw Error();
+    days=parseBackup(await file.text());
+  } catch {
+    $('status').textContent='Invalid Daygrid backup. Check the file and dates. Nothing was imported.';
+    return;
+  }
+  let added=0;
+  try {
+    const missing=days.filter(d=>localStorage.getItem(storageKey(d.id))===null);
+    if (!missing.length) {
+      $('status').textContent='All these dates already have entries. Nothing was changed.';
+      return;
+    }
+    if (!confirm('Add '+missing.length+' missing days from '+days[0].id.slice(0,4)+'? Existing entries will stay unchanged.')) return;
+    for (const d of missing) {
+      if (localStorage.getItem(storageKey(d.id))!==null) continue;
+      localStorage.setItem(storageKey(d.id),JSON.stringify(d));
+      added++;
+    }
+    $('status').textContent='Added '+added+' days. Kept '+(days.length-added)+' existing entries.';
+  } catch {
+    $('status').textContent='Storage unavailable. Added '+added+' days before stopping. You can retry safely.';
+  }
+  render();
+};
+function refreshDay() {
+  const now=today();
+  if (now===lastDay || dirty || document.activeElement===$('note')) return;
+  if (selected===lastDay) select(now,false);
+  else render();
+  lastDay=now;
+}
+window.addEventListener('focus',refreshDay);
+window.addEventListener('storage',()=>{
+  if (!dirty && document.activeElement!==$('note')) render();
+});
+window.addEventListener('beforeunload',event=>{
+  if (dirty) {event.preventDefault();event.returnValue=true;}
+});
+setInterval(refreshDay,30000);
 render();
 </script>
 </html>
